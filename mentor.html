@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Painel do Mentor — Sociedade da Licitação</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --green:#22c55e;--green-dark:#16a34a;
+  --green-glow:rgba(34,197,94,0.15);--green-dim:rgba(34,197,94,0.08);
+  --black:#080808;--surface:#111111;--surface2:#1a1a1a;--surface3:#222;
+  --border:rgba(255,255,255,0.07);--border-green:rgba(34,197,94,0.3);
+  --text:#f0f0f0;--muted:#888;--muted2:#555;
+  --yellow:rgba(234,179,8,0.9);--yellow-dim:rgba(234,179,8,0.08);--yellow-border:rgba(234,179,8,0.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--black);font-family:'Barlow',sans-serif;color:var(--text);min-height:100vh}
+
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:1rem 1.5rem;display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:100;
+}
+.logo-mark{
+  width:36px;height:36px;background:var(--green);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;
+  color:#000;letter-spacing:-1px;
+}
+.brand{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;line-height:1.1}
+.brand small{font-size:11px;color:var(--muted);font-weight:400;display:block}
+.mentor-badge{
+  margin-left:auto;background:rgba(34,197,94,0.12);border:1px solid var(--border-green);
+  color:var(--green);font-size:11px;font-weight:700;letter-spacing:0.08em;
+  padding:4px 12px;border-radius:20px;text-transform:uppercase;
+}
+
+.page{padding:1.5rem;max-width:900px;margin:0 auto}
+.page-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(24px,4vw,36px);text-transform:uppercase;
+  margin-bottom:4px;
+}
+.page-title span{color:var(--green)}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:2rem;line-height:1.5}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:2rem}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:1rem;
+}
+.stat-val{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:32px;color:var(--green);line-height:1;
+}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* STUDENTS */
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;
+}
+.section-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:18px;text-transform:uppercase;color:var(--muted);letter-spacing:0.05em;
+}
+.refresh-btn{
+  font-size:12px;font-weight:600;padding:6px 14px;
+  border:1px solid var(--border);border-radius:6px;
+  background:none;color:var(--muted);cursor:pointer;
+  font-family:'Barlow',sans-serif;transition:all 0.15s;
+}
+.refresh-btn:hover{border-color:var(--green);color:var(--green)}
+
+.students-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:2rem}
+.student-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:border-color 0.15s;
+}
+.student-row:hover{border-color:rgba(255,255,255,0.15)}
+.student-row.selected{border-color:var(--border-green)}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--green-dim);border:1px solid var(--border-green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:14px;color:var(--green);flex-shrink:0;
+}
+.student-info{flex:1;min-width:0}
+.s-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.s-meta{font-size:12px;color:var(--muted)}
+.s-bar-wrap{width:100px;flex-shrink:0}
+.s-bar-track{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.s-bar-fill{height:100%;background:var(--green);border-radius:2px}
+.s-pct{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--green);text-align:right}
+.s-chevron{color:var(--muted2);flex-shrink:0}
+.s-updated{font-size:11px;color:var(--muted2);white-space:nowrap}
+
+/* DETAIL PANEL */
+.detail-panel{
+  background:var(--surface);border:1px solid var(--border-green);
+  border-radius:12px;padding:1.5rem;display:none;margin-bottom:2rem;
+}
+.detail-panel.open{display:block}
+.detail-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;
+  padding-bottom:1rem;border-bottom:1px solid var(--border);
+}
+.detail-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--green-dim);border:1px solid var(--border-green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:18px;color:var(--green);
+}
+.detail-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px}
+.detail-pct{
+  margin-left:auto;
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:28px;color:var(--green);
+}
+.detail-steps{display:flex;flex-direction:column;gap:8px}
+.detail-step{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;
+}
+.detail-step.done{border-color:var(--border-green)}
+.detail-step.in-progress{border-color:var(--yellow-border)}
+.ds-row{display:flex;align-items:center;gap:10px}
+.ds-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--muted2);flex-shrink:0;
+}
+.ds-dot.done{background:var(--green)}
+.ds-dot.in-progress{background:var(--yellow)}
+.ds-title{font-size:13px;font-weight:600;flex:1}
+.ds-badge{
+  font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;
+}
+.ds-badge.todo{background:var(--surface3);color:var(--muted)}
+.ds-badge.done{background:var(--green-dim);color:var(--green)}
+.ds-badge.in-progress{background:var(--yellow-dim);color:var(--yellow)}
+.ds-note{
+  font-size:12px;color:var(--muted);margin-top:8px;
+  padding-top:8px;border-top:1px solid var(--border);
+  line-height:1.5;font-style:italic;
+}
+
+/* EMPTY */
+.empty{
+  text-align:center;padding:3rem 1rem;
+  color:var(--muted);
+}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.3}
+.empty-text{font-size:14px;line-height:1.6}
+
+/* LOADING */
+.loading{
+  text-align:center;padding:3rem;
+  color:var(--muted);font-size:14px;
+}
+.spin{
+  display:inline-block;width:20px;height:20px;
+  border:2px solid var(--border);border-top-color:var(--green);
+  border-radius:50%;animation:spin 0.7s linear infinite;
+  vertical-align:middle;margin-right:8px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo-mark">SL</div>
+  <div class="brand">Sociedade da Licitação<small>Pedrão da Licitação</small></div>
+  <div class="mentor-badge">Painel Mentor</div>
+</div>
+
+<div class="page">
+  <div class="page-title">Acompanhamento de <span>alunos</span></div>
+  <p class="page-sub">Veja o progresso de cada aluno em tempo real. As anotações e status são atualizados sempre que o aluno salva.</p>
+
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="stat-val" id="stat-total">—</div><div class="stat-label">Alunos ativos</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-done">—</div><div class="stat-label">Concluíram 100%</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-avg">—</div><div class="stat-label">Progresso médio</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-active">—</div><div class="stat-label">Em andamento</div></div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">Alunos</div>
+    <button class="refresh-btn" onclick="loadStudents()">↻ Atualizar</button>
+  </div>
+
+  <div id="students-container" class="students-grid">
+    <div class="loading"><span class="spin"></span>Carregando alunos...</div>
+  </div>
+
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <div class="detail-avatar" id="d-avatar"></div>
+      <div>
+        <div class="detail-name" id="d-name"></div>
+        <div style="font-size:12px;color:var(--muted)" id="d-updated"></div>
+      </div>
+      <div class="detail-pct" id="d-pct"></div>
+    </div>
+    <div class="detail-steps" id="d-steps"></div>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  {id:'cnpj',title:'CNPJ e situação cadastral'},
+  {id:'sicaf14',title:'SICAF — Níveis I ao IV'},
+  {id:'sicaf56',title:'SICAF — Níveis V e VI'},
+  {id:'nicho',title:'Escolha do nicho'},
+  {id:'captacao',title:'Captação de editais'},
+  {id:'cotacao',title:'Cotação de preços'},
+  {id:'proposta',title:'Cadastro da proposta'},
+  {id:'lances',title:'Fase de lances e entrega'}
+];
+
+function initials(name){
+  return name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+}
+function timeAgo(ts){
+  const d = Date.now()-ts;
+  if(d<60000) return 'agora mesmo';
+  if(d<3600000) return Math.floor(d/60000)+'min atrás';
+  if(d<86400000) return Math.floor(d/3600000)+'h atrás';
+  return Math.floor(d/86400000)+'d atrás';
+}
+
+let allStudents = [];
+let selectedId = null;
+
+async function loadStudents(){
+  const container = document.getElementById('students-container');
+  container.innerHTML = '<div class="loading"><span class="spin"></span>Carregando...</div>';
+  
+  try {
+    const keys = await window.storage.list('sl_progress_', true);
+    if(!keys || !keys.keys || keys.keys.length===0){
+      container.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nenhum aluno registrou progresso ainda.<br>Compartilhe o <strong>checklist.html</strong> com seus alunos.</div></div>`;
+      updateStats([]);
+      return;
+    }
+    
+    const students = [];
+    for(const key of keys.keys){
+      try {
+        const r = await window.storage.get(key, true);
+        if(r){
+          const data = JSON.parse(r.value);
+          const done = Object.values(data.steps||{}).filter(s=>s.status==='done').length;
+          const pct = Math.round(done/STEPS.length*100);
+          students.push({key, ...data, done, pct});
+        }
+      } catch(e){}
+    }
+    students.sort((a,b)=>(b.updated||0)-(a.updated||0));
+    allStudents = students;
+    renderStudents(students);
+    updateStats(students);
+  } catch(e){
+    container.innerHTML = `<div class="empty"><div class="empty-text" style="color:var(--muted)">Erro ao carregar dados. Verifique se o storage está disponível.</div></div>`;
+  }
+}
+
+function updateStats(students){
+  document.getElementById('stat-total').textContent = students.length;
+  document.getElementById('stat-done').textContent = students.filter(s=>s.pct===100).length;
+  const avg = students.length ? Math.round(students.reduce((a,s)=>a+s.pct,0)/students.length) : 0;
+  document.getElementById('stat-avg').textContent = avg + '%';
+  document.getElementById('stat-active').textContent = students.filter(s=>s.pct>0&&s.pct<100).length;
+}
+
+function renderStudents(students){
+  const container = document.getElementById('students-container');
+  if(students.length===0){
+    container.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Nenhum aluno ainda.</div></div>`;
+    return;
+  }
+  container.innerHTML = students.map(s=>`
+    <div class="student-row ${s.key===selectedId?'selected':''}" onclick="selectStudent('${s.key}')">
+      <div class="avatar">${initials(s.name||'?')}</div>
+      <div class="student-info">
+        <div class="s-name">${s.name||'Aluno'}</div>
+        <div class="s-meta">${s.done||0} de ${STEPS.length} etapas</div>
+      </div>
+      <div class="s-bar-wrap">
+        <div class="s-bar-track"><div class="s-bar-fill" style="width:${s.pct}%"></div></div>
+        <div class="s-pct">${s.pct}%</div>
+      </div>
+      <div class="s-updated">${s.updated?timeAgo(s.updated):''}</div>
+      <svg class="s-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`).join('');
+}
+
+function selectStudent(key){
+  selectedId = key;
+  renderStudents(allStudents);
+  const s = allStudents.find(s=>s.key===key);
+  if(!s) return;
+  
+  const panel = document.getElementById('detail-panel');
+  panel.classList.add('open');
+  document.getElementById('d-avatar').textContent = initials(s.name||'?');
+  document.getElementById('d-name').textContent = s.name||'Aluno';
+  document.getElementById('d-updated').textContent = s.updated ? 'Atualizado ' + timeAgo(s.updated) : '';
+  document.getElementById('d-pct').textContent = s.pct+'%';
+  
+  const stepsHtml = STEPS.map(step=>{
+    const sd = (s.steps||{})[step.id] || {status:'todo',note:''};
+    return `<div class="detail-step ${sd.status==='done'?'done':sd.status==='progress'?'in-progress':''}">
+      <div class="ds-row">
+        <div class="ds-dot ${sd.status}"></div>
+        <div class="ds-title">${step.title}</div>
+        <span class="ds-badge ${sd.status}">${sd.status==='done'?'Concluído':sd.status==='progress'?'Em andamento':'A fazer'}</span>
+      </div>
+      ${sd.note?`<div class="ds-note">"${sd.note}"</div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('d-steps').innerHTML = stepsHtml;
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+loadStudents();
+setInterval(loadStudents, 30000);
+</script>
+</body>
+</html>
